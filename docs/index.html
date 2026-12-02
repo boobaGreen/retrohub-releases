@@ -135,11 +135,19 @@
     }
     .tab-panel.active { display: block; }
     pre {
+      position: relative;
       background: #070a11; border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px; padding: 13px 16px; overflow-x: auto;
+      border-radius: 10px; padding: 14px 72px 14px 16px; overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.9rem; color: #a5f3fc; margin: 10px 0;
     }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(139, 92, 246, 0.22); color: #e2e8f0;
+      border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 7px;
+      padding: 4px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(6, 182, 212, 0.28); border-color: var(--accent-2); }
 
     .features {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -250,12 +258,20 @@
         <p data-i18n="mac_step1">1. Estrai <code>retro-hub-macos-arm64.tar.gz</code> e sposta <strong>RetroHub.app</strong> in <code>/Applications</code>.</p>
         <p data-i18n="mac_step2" style="margin-top:8px;">2. Al primo avvio (app non ancora notarizzata Apple), rimuovi la quarantena Gatekeeper una sola volta da Terminale:</p>
         <pre>xattr -cr /Applications/RetroHub.app</pre>
-        <p data-i18n="mac_step3" style="color:var(--muted);font-size:0.9rem;">In alternativa: tasto destro su RetroHub.app → Apri → Apri. RetroHub scaricherà in automatico RetroArch Metal, Dolphin, Flycast, PCSX2 e VICE quando necessari.</p>
+        <p data-i18n="mac_step3" style="color:var(--muted);font-size:0.9rem;">In alternativa: tasto destro su RetroHub.app → Apri → Apri. RetroHub aprirà l'interfaccia locale nel browser e scaricherà in automatico RetroArch Metal, Dolphin, Flycast, PCSX2 e VICE quando necessari.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <a class="dl-btn mac" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-macos-arm64.tar.gz" data-i18n="dl_mac">Scarica per macOS</a>
+          <a class="lang-btn" href="guides/macos-guida.md" download="RetroHub-macOS-Guida.md" data-i18n="dl_guide_mac">📄 Scarica Guida macOS (.md)</a>
+        </div>
       </div>
 
       <div class="tab-panel" id="tab-win">
         <p data-i18n="win_step1">1. Estrai <code>retro-hub-windows-x64.zip</code> in una cartella dedicata (es. <code>C:\RetroHub\</code>).</p>
         <p data-i18n="win_step2" style="margin-top:8px;">2. Avvia <strong>retro-hub.exe</strong>: il wizard iniziale configura emulatori, core e cartelle ROM in automatico.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <a class="dl-btn" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-windows-x64.zip" data-i18n="dl_win">Scarica per Windows</a>
+          <a class="lang-btn" href="guides/windows-guida.md" download="RetroHub-Windows-Guida.md" data-i18n="dl_guide_win">📄 Scarica Guida Windows (.md)</a>
+        </div>
       </div>
 
       <div class="tab-panel" id="tab-lin">
@@ -264,6 +280,11 @@
 chmod +x retro-hub
 ./retro-hub</pre>
         <p data-i18n="lin_step2" style="color:var(--muted);font-size:0.9rem;">Consigliato su Debian/Ubuntu per l'auto-installazione degli emulatori: <code>sudo apt install unzip p7zip-full</code></p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+          <a class="dl-btn lin" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-linux-x64.tar.gz" data-i18n="dl_lin">Scarica per Linux</a>
+          <a class="lang-btn" href="guides/linux-guida.md" download="RetroHub-Linux-Guida.md" data-i18n="dl_guide_lin">📄 Scarica Guida Linux (.md)</a>
+          <a class="lang-btn" href="guides/install-deps.sh" download="install-deps.sh" data-i18n="dl_deps_lin">⚙️ Scarica install-deps.sh</a>
+        </div>
       </div>
     </section>
 
@@ -321,6 +342,10 @@ chmod +x retro-hub
         dl_win: "Download for Windows",
         dl_mac: "Download for macOS",
         dl_lin: "Download for Linux",
+        dl_guide_mac: "📄 Download macOS Guide (.md)",
+        dl_guide_win: "📄 Download Windows Guide (.md)",
+        dl_guide_lin: "📄 Download Linux Guide (.md)",
+        dl_deps_lin: "⚙️ Download install-deps.sh",
         st_plat: "Platforms",
         st_cat: "Categories",
         st_1g1r: "1G1R Titles",
@@ -368,6 +393,22 @@ chmod +x retro-hub
       img.addEventListener("click", () => { lbImg.src = img.src; lb.classList.add("open"); });
     });
     lb.addEventListener("click", () => lb.classList.remove("open"));
+
+    document.querySelectorAll("pre").forEach(pre => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "Copy";
+      btn.addEventListener("click", async () => {
+        const text = pre.innerText.replace(/Copy$|Copied!$/g, "").trim();
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+        } catch {}
+      });
+      pre.appendChild(btn);
+    });
   </script>
 </body>
 </html>
