@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroHub — Native Rust Retrogaming Hub (Windows / macOS / Linux)</title>
+  <meta name="description" content="RetroHub: client desktop nativo in Rust per esplorare, organizzare e lanciare con un clic 80 piattaforme retro, emulatori auto-installanti, multi-monitor e Netplay." />
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --bg-soft: #121726;
+      --card: rgba(22, 28, 46, 0.82);
+      --border: rgba(139, 92, 246, 0.24);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-2: #06b6d4;
+      --green: #10b981;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 85% 0%, rgba(6, 182, 212, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 14, 23, 0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 66px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 0.75rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .lang-btn {
+      background: var(--bg-soft); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--accent-2); }
+
+    .hero { padding: 68px 0 42px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #c4b5fd; font-size: 0.86rem; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+      line-height: 1.1; font-weight: 900; letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .grad {
+      background: linear-gradient(135deg, #c4b5fd 0%, #38bdf8 55%, #34d399 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 760px; margin: 0 auto 32px;
+      color: var(--muted); font-size: 1.08rem;
+    }
+
+    .dl-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px; max-width: 900px; margin: 0 auto 28px;
+    }
+    .dl-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      text-align: left; transition: transform .18s ease, border-color .18s ease;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .dl-card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+    .dl-os { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 1.1rem; }
+    .dl-meta { color: var(--muted); font-size: 0.86rem; }
+    .dl-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 0.94rem;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+    }
+    .dl-btn.mac { background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+    .dl-btn.lin { background: linear-gradient(135deg, #10b981, #0ea5e9); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px; margin: 36px 0 54px;
+    }
+    .stat {
+      background: rgba(18, 23, 38, 0.72); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 18px; text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.65rem; font-weight: 900; color: #fff; }
+    .stat span { color: var(--muted); font-size: 0.85rem; }
+
+    section { padding: 34px 0; }
+    h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 18px; letter-spacing: -0.02em; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 10px; cursor: pointer;
+      background: var(--bg-soft); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.09); font-weight: 700;
+    }
+    .tab-btn.active {
+      color: #fff; border-color: var(--accent-2);
+      background: rgba(6, 182, 212, 0.14);
+    }
+    .tab-panel {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .tab-panel.active { display: block; }
+    pre {
+      background: #070a11; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 13px 16px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem; color: #a5f3fc; margin: 10px 0;
+    }
+
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .feat {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .feat h3 { font-size: 1.04rem; margin-bottom: 8px; }
+    .feat p { color: var(--muted); font-size: 0.92rem; }
+
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .shot {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; overflow: hidden; cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .shot:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .shot img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .shot figcaption { padding: 10px 14px; font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(4, 6, 12, 0.9);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 90vh; border-radius: 12px; border: 1px solid var(--border); }
+
+    footer {
+      margin-top: 50px; padding: 28px 0 42px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted); font-size: 0.9rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>🕹️ RetroHub</span>
+        <span class="brand-badge">v1.0.31</span>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/boobaGreen/retrohub-releases/releases/tag/v1.0.31" target="_blank" rel="noopener" style="font-size:0.9rem;color:var(--muted);">GitHub Releases</a>
+        <button class="lang-btn" id="langBtn" type="button">EN / IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill" data-i18n="pill">🦀 Client Rust Nativo • Zero-Setup • Windows / macOS / Linux</div>
+      <h1><span data-i18n="h1a">Tutta la storia del retrogaming,</span> <span class="grad" data-i18n="h1b">pronta in un clic.</span></h1>
+      <p data-i18n="lead">
+        Esplora, organizza e lancia 80 piattaforme retro e moderne con emulatori auto-installanti, copertine integrate, ricerca istantanea, multi-monitor e Netplay — senza configurazioni manuali.
+      </p>
+
+      <div class="dl-grid">
+        <div class="dl-card">
+          <div>
+            <div class="dl-os"><span>🪟 Windows</span><span style="font-size:0.8rem;color:#34d399;">x86_64</span></div>
+            <div class="dl-meta" data-i18n="win_meta">Pacchetto portabile (.zip) con retro-hub.exe</div>
+          </div>
+          <a class="dl-btn" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-windows-x64.zip" data-i18n="dl_win">Scarica per Windows</a>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <div class="dl-os"><span>🍎 macOS</span><span style="font-size:0.8rem;color:#38bdf8;">Apple Silicon</span></div>
+            <div class="dl-meta" data-i18n="mac_meta">Bundle nativo RetroHub.app (.tar.gz)</div>
+          </div>
+          <a class="dl-btn mac" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-macos-arm64.tar.gz" data-i18n="dl_mac">Scarica per macOS</a>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <div class="dl-os"><span>🐧 Linux</span><span style="font-size:0.8rem;color:#34d399;">x86_64</span></div>
+            <div class="dl-meta" data-i18n="lin_meta">Binario nativo retro-hub (.tar.gz)</div>
+          </div>
+          <a class="dl-btn lin" href="https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-linux-x64.tar.gz" data-i18n="dl_lin">Scarica per Linux</a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong>80</strong><span data-i18n="st_plat">Piattaforme</span></div>
+        <div class="stat"><strong>16</strong><span data-i18n="st_cat">Categorie</span></div>
+        <div class="stat"><strong>47.427</strong><span data-i18n="st_1g1r">Titoli 1G1R</span></div>
+        <div class="stat"><strong>287.335</strong><span data-i18n="st_ext">Titoli Estesi</span></div>
+        <div class="stat"><strong>1.932</strong><span data-i18n="st_cloud">Titoli Cloud Curati</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="qs_title">Avvio Rapido per Sistema Operativo</h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="mac">🍎 macOS</button>
+        <button class="tab-btn" data-tab="win">🪟 Windows</button>
+        <button class="tab-btn" data-tab="lin">🐧 Linux</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-mac">
+        <p data-i18n="mac_step1">1. Estrai <code>retro-hub-macos-arm64.tar.gz</code> e sposta <strong>RetroHub.app</strong> in <code>/Applications</code>.</p>
+        <p data-i18n="mac_step2" style="margin-top:8px;">2. Al primo avvio (app non ancora notarizzata Apple), rimuovi la quarantena Gatekeeper una sola volta da Terminale:</p>
+        <pre>xattr -cr /Applications/RetroHub.app</pre>
+        <p data-i18n="mac_step3" style="color:var(--muted);font-size:0.9rem;">In alternativa: tasto destro su RetroHub.app → Apri → Apri. RetroHub scaricherà in automatico RetroArch Metal, Dolphin, Flycast, PCSX2 e VICE quando necessari.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-win">
+        <p data-i18n="win_step1">1. Estrai <code>retro-hub-windows-x64.zip</code> in una cartella dedicata (es. <code>C:\RetroHub\</code>).</p>
+        <p data-i18n="win_step2" style="margin-top:8px;">2. Avvia <strong>retro-hub.exe</strong>: il wizard iniziale configura emulatori, core e cartelle ROM in automatico.</p>
+      </div>
+
+      <div class="tab-panel" id="tab-lin">
+        <p data-i18n="lin_step1">1. Estrai l'archivio, rendi eseguibile il binario e avvia RetroHub:</p>
+        <pre>tar -xzf retro-hub-linux-x64.tar.gz
+chmod +x retro-hub
+./retro-hub</pre>
+        <p data-i18n="lin_step2" style="color:var(--muted);font-size:0.9rem;">Consigliato su Debian/Ubuntu per l'auto-installazione degli emulatori: <code>sudo apt install unzip p7zip-full</code></p>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="feat_title">Caratteristiche Principali</h2>
+      <div class="features">
+        <div class="feat">
+          <h3>⚡ Auto-Install Emulatori</h3>
+          <p data-i18n="f1">Scarica e configura automaticamente RetroArch + core Libretro, FBNeo/MAME, Flycast, Dolphin, PCSX2 e VICE per Windows, macOS e Linux.</p>
+        </div>
+        <div class="feat">
+          <h3>🖥️ Topologia Multi-Monitor</h3>
+          <p data-i18n="f2">Scegli su quale schermo aprire ogni gioco o emulatore con identificazione visiva immediata dei display collegati.</p>
+        </div>
+        <div class="feat">
+          <h3>🔎 Ricerca Istantanea &amp; Filtri</h3>
+          <p data-i18n="f3">Ricerca fuzzy con Ctrl+K, filtri per anno, piattaforma, multiplayer, 1G1R vs Estesa e preferiti live.</p>
+        </div>
+        <div class="feat">
+          <h3>🌐 Netplay, Record &amp; Steam/GOG</h3>
+          <p data-i18n="f4">Stanze Netplay integrate, verifica record &amp; salvataggi, e rilevamento automatico delle librerie Steam e GOG locali.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="gal_title">Anteprima Interfaccia</h2>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/home_catalog.png" alt="Home Catalog" /><figcaption>Home Catalog &amp; Hero Spotlight</figcaption></figure>
+        <figure class="shot"><img src="assets/gallery_covers.png" alt="Boxart Gallery" /><figcaption>Boxart Cover Gallery</figcaption></figure>
+        <figure class="shot"><img src="assets/search_fuzzy.png" alt="Fuzzy Search" /><figcaption>Fuzzy Search &amp; Filters (Ctrl+K)</figcaption></figure>
+        <figure class="shot"><img src="assets/settings_multimonitor.png" alt="Multi-Monitor" /><figcaption>Multi-Monitor Settings</figcaption></figure>
+        <figure class="shot"><img src="assets/wizard_setup.png" alt="Setup Wizard" /><figcaption>2-Step Setup Wizard</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview" /></div>
+
+  <footer class="container">
+    <span>RetroHub v1.0.31 • Built with Rust &amp; GitHub Actions Multi-OS CI</span>
+    <span><a href="https://github.com/boobaGreen/retrohub-releases/releases/tag/v1.0.31" target="_blank" rel="noopener">All Release Assets →</a></span>
+  </footer>
+
+  <script>
+    const i18n = {
+      en: {
+        pill: "🦀 Native Rust Client • Zero-Setup • Windows / macOS / Linux",
+        h1a: "All of retrogaming history,",
+        h1b: "ready in one click.",
+        lead: "Browse, organize, and launch 80 retro and modern platforms with auto-installed emulators, embedded covers, instant fuzzy search, multi-monitor routing, and Netplay.",
+        win_meta: "Portable package (.zip) with retro-hub.exe",
+        mac_meta: "Native RetroHub.app bundle (.tar.gz)",
+        lin_meta: "Native retro-hub binary (.tar.gz)",
+        dl_win: "Download for Windows",
+        dl_mac: "Download for macOS",
+        dl_lin: "Download for Linux",
+        st_plat: "Platforms",
+        st_cat: "Categories",
+        st_1g1r: "1G1R Titles",
+        st_ext: "Extended Titles",
+        st_cloud: "Curated Cloud Titles",
+        qs_title: "Quick Start by OS",
+        mac_step1: "1. Extract <code>retro-hub-macos-arm64.tar.gz</code> and move <strong>RetroHub.app</strong> to <code>/Applications</code>.",
+        mac_step2: "2. On first launch (unsigned bundle), remove the Gatekeeper quarantine flag once in Terminal:",
+        mac_step3: "Alternatively: Right-click RetroHub.app → Open → Open. RetroHub auto-provisions RetroArch Metal, Dolphin, Flycast, PCSX2, and VICE on demand.",
+        win_step1: "1. Extract <code>retro-hub-windows-x64.zip</code> into a dedicated folder (e.g. <code>C:\\RetroHub\\</code>).",
+        win_step2: "2. Run <strong>retro-hub.exe</strong>: the setup wizard configures emulators, cores, and ROM folders automatically.",
+        lin_step1: "1. Extract the archive, mark the binary executable, and launch RetroHub:",
+        lin_step2: "Recommended on Debian/Ubuntu for emulator auto-installers: <code>sudo apt install unzip p7zip-full</code>",
+        feat_title: "Key Features",
+        f1: "Automatically downloads and configures RetroArch + Libretro cores, FBNeo/MAME, Flycast, Dolphin, PCSX2, and VICE for Windows, macOS, and Linux.",
+        f2: "Choose which display runs each game or emulator with instant visual screen identification.",
+        f3: "Instant Ctrl+K fuzzy search with year, platform, multiplayer, 1G1R/Extended, and favorites filters.",
+        f4: "Built-in Netplay rooms, verified high-score records, and automatic local Steam & GOG discovery.",
+        gal_title: "Interface Preview"
+      }
+    };
+    const itCache = {};
+    document.querySelectorAll("[data-i18n]").forEach(el => { itCache[el.dataset.i18n] = el.innerHTML; });
+    let lang = "it";
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "it" ? "en" : "it";
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        el.innerHTML = lang === "en" ? i18n.en[k] : itCache[k];
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn, .tab-panel").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    document.querySelectorAll(".shot img").forEach(img => {
+      img.addEventListener("click", () => { lbImg.src = img.src; lb.classList.add("open"); });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+  </script>
+</body>
+</html>
