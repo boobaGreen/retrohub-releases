@@ -2,13 +2,13 @@
 
 > **Direct downloads without login required.** Source code remains in the private `launcher_game` repository; this repository hosts compiled multi-OS release packages only.
 
-## Download v1.0.31
+## Download v1.0.32
 
 | Platform | Architecture | Package | Direct Download |
 | :--- | :--- | :--- | :--- |
-| **Windows** | `x86_64` | `retro-hub-windows-x64.zip` (`retro-hub.exe`) | [Download Windows](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-windows-x64.zip) |
-| **macOS** | Apple Silicon (`arm64`) | `retro-hub-macos-arm64.tar.gz` (`RetroHub.app`) | [Download macOS](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-macos-arm64.tar.gz) |
-| **Linux** | `x86_64` | `retro-hub-linux-x64.tar.gz` (`retro-hub`) | [Download Linux](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.31/retro-hub-linux-x64.tar.gz) |
+| **Windows** | `x86_64` | `retro-hub-windows-x64.zip` (`retro-hub.exe`) | [Download Windows](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.32/retro-hub-windows-x64.zip) |
+| **macOS** | Apple Silicon (`arm64`) | `retro-hub-macos-arm64.tar.gz` (`RetroHub.app`) | [Download macOS](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.32/retro-hub-macos-arm64.tar.gz) |
+| **Linux** | `x86_64` | `retro-hub-linux-x64.tar.gz` (`retro-hub`) | [Download Linux](https://github.com/boobaGreen/retrohub-releases/releases/download/v1.0.32/retro-hub-linux-x64.tar.gz) |
 
 ---
 
